@@ -1,19 +1,13 @@
-import { sitedataUrl } from '@/constants';
 import { PageItem } from '@/type/pageItem';
-import { http } from '@/api/http';
+import { loadSheet } from './sheets';
 
+/** Рядки таблиці; chapter !== 'all' — лише рядки з потрібним «Розділом». Таблиця кешується (див. sheets.ts). */
 export async function getPage(idSheet: string, chapter: string): Promise<PageItem[] | null> {
   try {
-    const response = await http.get(sitedataUrl(idSheet));
-    // Фільтруємо елементи за розділом
-    const data =
-      chapter !== 'all'
-        ? response.data.filter((item: PageItem) => item['Розділ'] === chapter)
-        : response.data;
-
-    return data;
+    const rows = await loadSheet<PageItem>(idSheet);
+    return chapter !== 'all' ? rows.filter(item => item['Розділ'] === chapter) : rows;
   } catch (error) {
-    console.error('Помилка при завантаженні новин:', error);
+    console.error('Помилка при завантаженні сторінки:', error);
     return null;
   }
 }

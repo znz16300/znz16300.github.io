@@ -1,8 +1,9 @@
+import { LazyImage, firstPhoto } from '@/components/common/LazyImage';
 /* eslint-disable react-hooks/exhaustive-deps */
 import { getPage } from '@/api/getPage';
 import Header from '@/components/header';
 import { Paginator } from '@/components/ui/paginator';
-import { convertDriveLink, convertUrl, extractDriveFileId, updateImgSrcsInHtml } from '@/lib/utils';
+import { convertDriveLink, extractDriveFileId, updateImgSrcsInHtml } from '@/lib/utils';
 import { PageItem } from '@/type/pageItem';
 import { ArrowLeft, ArrowUpRight, Calendar, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -23,7 +24,6 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
   const [contentType, setContentType] = useState('');
   const [topic, setTopic] = useState('');
   const [isSearchMode, setIsSearchMode] = useState(false);
-
 
   const location = useLocation();
 
@@ -101,14 +101,15 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
     return filteredResults;
   };
 
-  useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
-    const sheetId = searchParams.get('keyPages') || '';
-    const topicParam = searchParams.get('titlePages') || '';
-    const searchQuery = searchParams.get('search') || '';
+  // Параметри, що визначають ДАНІ сторінки. Номер сторінки (?page=) сюди не входить —
+  // інакше кожен клік по пагінатору заново завантажував таблицю й скидав на 1-шу сторінку.
+  const urlParams = new URLSearchParams(location.search);
+  const sheetId = urlParams.get('keyPages') || '';
+  const topicParam = urlParams.get('titlePages') || '';
+  const searchQuery = urlParams.get('search') || '';
 
+  useEffect(() => {
     setLoading(true);
-    setCurrentPage(1); // Reset to first page on new search/navigation
 
     const fetchData = async () => {
       try {
@@ -150,7 +151,8 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
     };
 
     fetchData();
-  }, [location.search, pageItemsData, topicData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- performSearch оголошена в компоненті
+  }, [sheetId, topicParam, searchQuery, pageItemsData, topicData]);
 
   const totalPages = Math.ceil(pageItems.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -205,9 +207,10 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
               />
             ) : (
               <div className="flex gap-2">
-                <img
+                <LazyImage
                   className="h-auto w-1/4 object-contain"
-                  src={item['Фото'].split(/(?:\n|, |,)/)[0]}
+                  src={firstPhoto(item['Фото'])}
+                  size={400}
                   alt=""
                 />
                 <div className="line-clamp-3">{item['Текст новини']}</div>
@@ -220,7 +223,7 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
             <Link
               to={(item['Посилання на документ'] || item['Файл(и) документу'] || '').replace(
                 /^\.\//,
-                '/'
+                '/',
               )}
               className="inline-flex items-center font-medium text-brand-600 hover:text-brand-800 dark:text-gray-400"
               target="_blank"
@@ -264,8 +267,10 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
         {item['Тип (1 - картки, 2- абзаци)'] === '1' ? (
           // {contentType === '1' ? (
           <div className="mb-4 flex h-40 w-full items-center justify-center overflow-hidden rounded-lg">
-            <img
-              src={item['Фото'] !== '' ? convertUrl(item['Фото']) : '/assets/icons/document.svg'}
+            <LazyImage
+              src={item['Фото'] !== '' ? item['Фото'] : '/assets/icons/document.svg'}
+              size={480}
+              fallback="/assets/icons/document.svg"
               alt={item['Абзац']}
               className="h-full w-full rounded-lg object-contain"
               style={{ maxWidth: '100%', maxHeight: '100%' }}
@@ -339,14 +344,14 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
                 item['Тип (1 - картки, 2- абзаци)'] === '1' ? (
                   <Link
                     key={item.id}
-                    to={item['Кнопка з посиланням'].replace(/^\.\//, '/')}
+                    to={(item['Кнопка з посиланням'] ?? '').replace(/^\.\//, '/')}
                     className={`text-gray-900 no-underline transition-colors hover:text-brand-600`}
                   >
                     {article(item)}
                   </Link>
                 ) : (
                   <div key={item.id}>{article(item)}</div>
-                )
+                ),
               )}
             </div>
           )}

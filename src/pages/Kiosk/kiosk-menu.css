@@ -1,0 +1,239 @@
+/* ============================================================
+   Меню кіоску: сітка плиток, що підлаштовується під будь-який екран —
+   сенсорна панель 1920×1080, планшет, телефон вертикально й горизонтально.
+
+   Кожна плитка — CSS-контейнер (container-type: size), тому вона сама
+   обирає компонування за СВОЇМ розміром, а не за шириною екрана:
+     • достатньо висоти       → значок над підписом;
+     • висоти замало          → значок ліворуч від підпису;
+     • зовсім мало місця      → лише підпис.
+   Розміри значка й тексту плавно масштабуються одиницями cqh/cqw/cqmin.
+   ============================================================ */
+
+/* ---------- Каркас сторінки ---------- */
+.kiosk-screen {
+  /* dvh — висота БЕЗ панелей мобільного браузера (vh їх враховує й низ обрізається) */
+  height: 100vh;
+  height: 100dvh;
+}
+
+.kiosk-header {
+  padding: clamp(0.5rem, 2.2vmin, 1.5rem) clamp(1rem, 3vw, 2rem) clamp(0.375rem, 1.6vmin, 1rem);
+}
+.kiosk-header__title {
+  font-size: clamp(1.25rem, 3.6vmin + 0.5rem, 2.5rem);
+  line-height: 1.15;
+}
+.kiosk-header__subtitle {
+  margin-top: 0.25rem;
+  font-size: clamp(0.7rem, 1.2vmin + 0.4rem, 0.875rem);
+}
+
+.kiosk-main {
+  padding: clamp(0.5rem, 2.2vmin, 2rem) clamp(0.75rem, 3vw, 2rem);
+}
+
+.kiosk-footer {
+  padding: 0 clamp(0.75rem, 3vw, 2rem) clamp(0.5rem, 2vmin, 1.5rem);
+}
+.kiosk-nav-btn {
+  padding: clamp(0.5rem, 1.6vmin, 1rem) clamp(0.875rem, 3vmin, 2rem);
+  font-size: clamp(0.875rem, 1vmin + 0.6rem, 1.125rem);
+}
+.kiosk-nav-btn svg {
+  width: clamp(1rem, 2.2vmin, 1.5rem);
+  height: clamp(1rem, 2.2vmin, 1.5rem);
+}
+.kiosk-nav-btn__text {
+  display: none;
+}
+@media (min-width: 640px) and (min-height: 480px) {
+  .kiosk-nav-btn__text {
+    display: inline;
+  }
+}
+
+/* Низький екран (телефон горизонтально): компактна шапка без підзаголовка */
+@media (max-height: 480px) {
+  .kiosk-header__subtitle {
+    display: none;
+  }
+}
+
+/* ---------- Сітка ---------- */
+.kiosk-grid {
+  --cols: 2;
+  --rows: var(--rows-2);
+  display: grid;
+  height: 100%;
+  gap: clamp(0.5rem, 1.6vmin, 1.5rem);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+/* планшет / великий екран / телефон горизонтально */
+@media (min-width: 768px), (orientation: landscape) {
+  .kiosk-grid {
+    --cols: 4;
+    --rows: var(--rows-4);
+  }
+}
+/* дуже широкий і низький екран (телефон горизонтально): 6 колонок, менше рядків */
+@media (orientation: landscape) and (min-aspect-ratio: 2/1) and (max-height: 600px) {
+  .kiosk-grid {
+    --cols: 6;
+    --rows: var(--rows-6);
+  }
+}
+
+/* ---------- Плитка ---------- */
+.kiosk-tile {
+  container-type: size;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: clamp(0.75rem, 2vmin, 1.25rem);
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+.kiosk-tile:focus-visible {
+  outline: 3px solid rgb(255 255 255 / 0.85);
+  outline-offset: 2px;
+}
+
+.kiosk-tile__body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: max(0.25rem, 5cqh);
+  padding: max(0.5rem, 7cqmin);
+}
+
+.kiosk-tile__icon {
+  --icon: clamp(1.75rem, min(40cqh, 42cqw), 6rem);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon);
+  height: var(--icon);
+  font-size: calc(var(--icon) * 0.82);
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.kiosk-tile__icon img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.kiosk-tile:not(:disabled):hover .kiosk-tile__icon,
+.kiosk-tile:not(:disabled):active .kiosk-tile__icon {
+  transform: scale(1.1);
+}
+
+.kiosk-tile__label {
+  max-width: 100%;
+  font-weight: 600;
+  font-size: clamp(0.8rem, min(10cqh, 8.5cqw), 1.5rem);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  /* без автоматичних переносів («Ці-каві» виглядає погано); дуже довге слово
+     все ж переноситься, щоб не вилізти за межі */
+  hyphens: manual;
+  overflow-wrap: break-word;
+  /* не більше 3 рядків — далі «…», але не виліт за межі кнопки */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.kiosk-tile__badge {
+  position: absolute;
+  top: max(0.25rem, 5cqmin);
+  right: max(0.25rem, 5cqmin);
+  z-index: 1;
+  padding: 0.15em 0.5em;
+  border-radius: 0.375rem;
+  background: rgb(234 179 8);
+  color: rgb(66 32 6);
+  font-weight: 700;
+  font-size: clamp(0.6rem, 8cqmin, 0.8rem);
+  line-height: 1.3;
+}
+
+/* Висоти замало, щоб поставити значок над текстом → значок ліворуч */
+@container (max-height: 7.5rem) and (min-width: 8.5rem) {
+  .kiosk-tile__body {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: max(0.5rem, 5cqw);
+    padding: max(0.375rem, 8cqh) max(0.625rem, 7cqw);
+  }
+  .kiosk-tile__icon {
+    --icon: clamp(1.375rem, min(58cqh, 25cqw), 3.5rem);
+  }
+  .kiosk-tile__label {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: left;
+    font-size: clamp(0.72rem, min(20cqh, 7.6cqw), 1.25rem);
+  }
+}
+
+/* Вузька, але досить висока плитка → маленький значок над підписом */
+@container (max-height: 7.5rem) and (max-width: 8.5rem) and (min-height: 4.75rem) {
+  .kiosk-tile__body {
+    gap: 0.2rem;
+    padding: 0.375rem 0.375rem;
+  }
+  .kiosk-tile__icon {
+    --icon: clamp(1.125rem, 30cqh, 2rem);
+  }
+  .kiosk-tile__label {
+    font-size: clamp(0.7rem, min(14cqh, 10cqw), 0.9rem);
+    -webkit-line-clamp: 2;
+  }
+}
+
+@container (max-height: 7.5rem) and (max-width: 8.5rem) and (min-height: 5.5rem) {
+  .kiosk-tile__label {
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* Зовсім мало місця → лише підпис */
+@container (max-height: 3.25rem) or ((max-height: 4.75rem) and (max-width: 8.5rem)) {
+  .kiosk-tile__icon {
+    display: none;
+  }
+  .kiosk-tile__body {
+    flex-direction: row;
+    justify-content: center;
+    padding: 0.25rem 0.5rem;
+  }
+  .kiosk-tile__label {
+    text-align: center;
+    font-size: clamp(0.72rem, min(24cqh, 10cqw), 1rem);
+    -webkit-line-clamp: 3;
+  }
+}
+/* дуже низька плитка — максимум 2 рядки */
+@container (max-height: 2.5rem) {
+  .kiosk-tile__label {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiosk-tile,
+  .kiosk-tile__icon {
+    transition: none !important;
+    transform: none !important;
+  }
+}

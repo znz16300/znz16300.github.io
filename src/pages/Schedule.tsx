@@ -1,3 +1,4 @@
+import { loadSheet } from '@/api/sheets';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { http } from '@/api/http';
@@ -29,7 +30,7 @@ import {
 } from '@/lib/utils';
 import { Calendar } from '@/components/ui/calendar';
 import CustomCalendar from '@/components/ui/customcalendar';
-import { SERVER, sitedataUrl } from '@/constants';
+import { SERVER } from '@/constants';
 
 type ScheduleData = {
   templFile: string;
@@ -87,8 +88,7 @@ const Schedule = () => {
     const fetchData = async () => {
       try {
         // Спочатку завантажуємо статичні дані
-        const staticRes = await http.get(sitedataUrl(KEY));
-        setGlData(staticRes.data);
+        setGlData(await loadSheet<ScheduleData>(KEY));
         setLoader(false); // Вимикаємо лоадер після першого завантаження
 
         // Потім завантажуємо актуальні дані з сервера
@@ -221,7 +221,7 @@ const Schedule = () => {
         let substitute = '';
         let className = '';
         const substituteTeacher = missingData.find(
-          data => data[6] === shortenFullName(selectedTeacher) && String(data[9]) === String(i + 1)
+          data => data[6] === shortenFullName(selectedTeacher) && String(data[9]) === String(i + 1),
         );
         if (substituteTeacher) {
           substitute = `${substituteTeacher[5]}/${substituteTeacher[8]}`;
@@ -247,7 +247,7 @@ const Schedule = () => {
       const lessonData: LessonData[] = timeSlots.map((time, i) => {
         const substitute =
           missingData.find(
-            data => data[5].trim() === selectedClass.trim() && String(data[9]) === String(i + 1)
+            data => data[5].trim() === selectedClass.trim() && String(data[9]) === String(i + 1),
           ) || '-';
 
         const lesson = row[offset + i + 1] || '-';
@@ -364,7 +364,9 @@ const Schedule = () => {
     const csvContent = csvRows.join('\n');
 
     // Створюємо Blob та завантажуємо файл
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\ufeff' + csvContent], {
+      type: 'text/csv;charset=utf-8;',
+    });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
 

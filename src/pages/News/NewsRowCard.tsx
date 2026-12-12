@@ -1,3 +1,4 @@
+import { LazyImage, firstPhoto } from '@/components/common/LazyImage';
 import { Slider } from '@/components/ui/prevslider';
 import { NewsItem } from '@/type/newsItem';
 import { containsHtml } from '@/lib/utils';
@@ -11,9 +12,15 @@ interface NewsRowCardProps {
   onToggleExpanded: (id: string | number) => void;
 }
 
-const NewsRowCard = ({ item, index, expandedId, onCardClick, onToggleExpanded }: NewsRowCardProps) => {
+const NewsRowCard = ({
+  item,
+  index,
+  expandedId,
+  onCardClick,
+  onToggleExpanded,
+}: NewsRowCardProps) => {
   const isExpanded = expandedId === String(item.id);
-  const firstImage = item['Фото'].split(/(?:\n|, |,)/)[0];
+  const firstImage = firstPhoto(item['Фото']);
   const isHtml = containsHtml(item['Текст новини']);
 
   return (
@@ -24,16 +31,17 @@ const NewsRowCard = ({ item, index, expandedId, onCardClick, onToggleExpanded }:
       onClick={() => onCardClick(String(item.id))}
     >
       <div className={`flex ${isExpanded ? 'flex-col' : 'flex-row'}`}>
-        <img
+        <LazyImage
           src={firstImage}
+          size={isExpanded ? 1280 : 640}
           alt={item['Назва новини']}
-          className={`transition-all duration-500 object-cover flex-shrink-0 ${
+          className={`flex-shrink-0 object-cover transition-all duration-500 ${
             isExpanded
-              ? 'w-full max-h-[500px] object-contain'
-              : 'w-48 h-40 sm:w-56 sm:h-44 rounded-l-xl'
+              ? 'max-h-[500px] w-full object-contain'
+              : 'h-40 w-48 rounded-l-xl sm:h-44 sm:w-56'
           }`}
         />
-        <div className="p-5 flex flex-col justify-between flex-1">
+        <div className="flex flex-1 flex-col justify-between p-5">
           <div>
             <div className="mb-2 flex items-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
               <div className="flex items-center space-x-1">
@@ -46,7 +54,7 @@ const NewsRowCard = ({ item, index, expandedId, onCardClick, onToggleExpanded }:
               </div>
             </div>
 
-            <h2 className="mb-2 text-lg font-bold text-gray-900 hover:text-brand-600 transition-colors dark:text-gray-300 leading-snug">
+            <h2 className="mb-2 text-lg font-bold leading-snug text-gray-900 transition-colors hover:text-brand-600 dark:text-gray-300">
               {item['Назва новини']}
             </h2>
 
@@ -54,18 +62,18 @@ const NewsRowCard = ({ item, index, expandedId, onCardClick, onToggleExpanded }:
               <>
                 {isHtml ? (
                   <div
-                    className="mb-4 leading-relaxed text-gray-600 text-sm transition-all duration-300 dark:text-gray-400"
+                    className="mb-4 text-sm leading-relaxed text-gray-600 transition-all duration-300 dark:text-gray-400"
                     dangerouslySetInnerHTML={{ __html: item['Текст новини'] }}
                   />
                 ) : (
-                  <div className="mb-4 whitespace-pre-wrap leading-relaxed text-gray-600 text-sm transition-all duration-300 dark:text-gray-400">
+                  <div className="mb-4 whitespace-pre-wrap text-sm leading-relaxed text-gray-600 transition-all duration-300 dark:text-gray-400">
                     {item['Текст новини']}
                   </div>
                 )}
                 <Slider item={item} />
               </>
             ) : (
-              <p className="line-clamp-2 text-sm whitespace-pre-wrap leading-relaxed text-gray-500 dark:text-gray-400">
+              <p className="line-clamp-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-500 dark:text-gray-400">
                 {item['Текст новини'].replace(/<\/?[^>]+(>|$)/g, '')}
               </p>
             )}

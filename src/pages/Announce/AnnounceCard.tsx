@@ -1,3 +1,4 @@
+import { LazyImage, firstPhoto } from '@/components/common/LazyImage';
 import { Slider } from '@/components/ui/prevslider';
 import { NewsItem } from '@/type/newsItem';
 import { containsHtml } from '@/lib/utils';
@@ -11,9 +12,15 @@ interface AnnounceCardProps {
   onToggleExpanded: (id: string | number) => void;
 }
 
-const AnnounceCard = ({ item, index, expandedId, onCardClick, onToggleExpanded }: AnnounceCardProps) => {
+const AnnounceCard = ({
+  item,
+  index,
+  expandedId,
+  onCardClick,
+  onToggleExpanded,
+}: AnnounceCardProps) => {
   const isExpanded = expandedId === String(item.id);
-  const firstImage = item['Фото'].split(/(?:\n|, |,)/)[0];
+  const firstImage = firstPhoto(item['Фото']);
   const isHtml = containsHtml(item['Текст новини']);
 
   return (
@@ -23,8 +30,9 @@ const AnnounceCard = ({ item, index, expandedId, onCardClick, onToggleExpanded }
       style={{ animationDelay: `${index * 150}ms` }}
       onClick={() => onCardClick(String(item.id))}
     >
-      <img
+      <LazyImage
         src={firstImage}
+        size={isExpanded ? 1280 : 640}
         alt={item['Назва новини']}
         className={`w-full transition-all duration-500 ${
           isExpanded ? 'max-h-[600px] object-contain' : 'h-48 object-cover'

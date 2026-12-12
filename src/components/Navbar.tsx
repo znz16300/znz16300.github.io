@@ -40,6 +40,12 @@ export const navigationItems = [
     icon: Phone,
   },
   {
+    id: 12,
+    title: 'Досягнення',
+    href: `/page?titlePages=Досягнення&keyPages=${PAGE_TABLE_2}`,
+    icon: Phone,
+  },
+  {
     id: 6,
     title: 'Учням, батькам',
     href: `/page?titlePages=Учням,%20батькам&keyPages=${PAGE_TABLE_2}`,

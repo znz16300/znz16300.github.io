@@ -1,6 +1,6 @@
 // UniversalKiosk.tsx - універсальний компонент для інформаційного кіоску
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   PageConfig, 
@@ -13,6 +13,7 @@ import {
   FacilityCategory,
   HealthcareFacility
 } from './kiosk-types';
+import { KioskMenuGrid } from './KioskMenuGrid';
 
 type SlideDirection = '' | 'left' | 'right' | 'down';
 
@@ -25,18 +26,6 @@ export const UniversalKiosk: React.FC<UniversalKioskProps> = ({ config }) => {
   const location = useLocation();
   const [slideDirection, setSlideDirection] = useState<SlideDirection>('');
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
 
   const handleButtonClick = (link: string, disabled?: boolean): void => {
     if (isAnimating || disabled) return;
@@ -89,70 +78,12 @@ export const UniversalKiosk: React.FC<UniversalKioskProps> = ({ config }) => {
     return animations[slideDirection] || '';
   };
 
-  const getButtonColor = (color?: string, disabled?: boolean): string => {
-    if (disabled) {
-      return 'from-gray-600 to-gray-700';
-    }
-    
-    const colors: Record<string, string> = {
-      blue: 'from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700',
-      purple: 'from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700',
-      green: 'from-green-500 to-green-600 hover:from-green-600 hover:to-green-700',
-      orange: 'from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700',
-      red: 'from-red-500 to-red-600 hover:from-red-600 hover:to-red-700',
-      teal: 'from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700',
-      indigo: 'from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700',
-      pink: 'from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700',
-    };
-    
-    return colors[color || 'blue'] || colors.blue;
-  };
-
   const isHomePage = location.pathname === '/kiosk' || location.pathname === '/mainmenu';
 
   const renderContent = () => {
     if (isMenuConfig(config)) {
       return (
-        <div className={`grid ${isMobile ? 'grid-cols-2 grid-rows-6' : 'grid-cols-4 grid-rows-3'} ${isMobile ? 'gap-3' : 'gap-6'} h-full`}>
-          {config.buttons.slice(0, 12).map((btn, idx) => (
-            <button
-              key={idx}
-              onClick={() => handleButtonClick(btn.link, btn.disabled)}
-              disabled={isAnimating || btn.disabled}
-              className={`bg-gradient-to-br ${getButtonColor(btn.color, btn.disabled)}
-                       text-white rounded-2xl shadow-xl 
-                       ${btn.disabled ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-2xl transform hover:scale-105 active:scale-95'}
-                       transition-all duration-200 flex flex-col items-center justify-center 
-                       ${isMobile ? 'p-2' : 'p-4'}
-                       group relative`}
-            >
-              {btn.disabled && (
-                <div className={`absolute ${isMobile ? 'top-1 right-1 text-xs px-1.5 py-0.5' : 'top-2 right-2 text-xs px-2 py-1'} bg-yellow-500 font-bold rounded`}>
-                  Скоро
-                </div>
-              )}
-              
-              {btn.image && (
-                <div className={`${isMobile ? 'w-12 h-12 mb-1 text-3xl' : 'w-20 h-20 mb-3 text-5xl'} flex items-center justify-center ${btn.disabled ? 'opacity-60' : ''}`}>
-                  {btn.image.startsWith('http') ? (
-                    <img 
-                      src={btn.image} 
-                      alt={btn.label}
-                      className={`max-w-full max-h-full object-contain ${!btn.disabled && 'group-hover:scale-110 group-active:scale-110'} transition-transform`}
-                    />
-                  ) : (
-                    <span className={`${!btn.disabled && 'group-hover:scale-110 group-active:scale-110'} transition-transform`}>
-                      {btn.image}
-                    </span>
-                  )}
-                </div>
-              )}
-              <span className={`${isMobile ? 'text-xs' : 'text-lg'} font-semibold text-center leading-tight ${btn.disabled ? 'opacity-80' : ''}`}>
-                {btn.label}
-              </span>
-            </button>
-          ))}
-        </div>
+        <KioskMenuGrid buttons={config.buttons} onSelect={handleButtonClick} busy={isAnimating} />
       );
     }
 
@@ -337,55 +268,57 @@ export const UniversalKiosk: React.FC<UniversalKioskProps> = ({ config }) => {
   };
 
   return (
-    <div className="w-screen h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col overflow-hidden">
+    <div className="kiosk-screen w-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col overflow-hidden">
       {/* Header */}
-      <div className={`${isMobile ? 'px-4 pt-4 pb-2' : 'px-8 pt-6 pb-4'} bg-gradient-to-r from-blue-900/50 to-purple-900/50 backdrop-blur-sm`}>
-        <h1 className={`${isMobile ? 'text-2xl' : 'text-4xl'} font-bold text-white text-center mb-2`}>
+      <div className={`kiosk-header bg-gradient-to-r from-blue-900/50 to-purple-900/50 backdrop-blur-sm`}>
+        <h1 className="kiosk-header__title text-center font-bold text-white">
           {config.title || 'Інформаційний кіоск'}
         </h1>
         {isMenuConfig(config) && config.subtitle && (
-          <p className={`text-center text-blue-200 ${isMobile ? 'text-xs' : 'text-sm'}`}>
+          <p className="kiosk-header__subtitle text-center text-blue-200">
             {config.subtitle}
           </p>
         )}
       </div>
 
       {/* Main Content */}
-      <div className={`flex-1 ${isMobile ? 'p-3' : 'p-8'} overflow-hidden`}>
+      <div className="kiosk-main min-h-0 flex-1 overflow-hidden">
         <div className={`h-full transition-transform duration-400 ease-in-out ${getSlideClass()}`}>
           {renderContent()}
         </div>
       </div>
 
       {/* Bottom Navigation */}
-      <div className={`${isMobile ? 'px-3 pb-3' : 'px-8 pb-6'} flex justify-between items-center gap-2`}>
+      <div className="kiosk-footer flex items-center justify-between gap-2">
         <button
           onClick={handleBack}
+          aria-label="Назад"
           disabled={isAnimating}
           className={`bg-gray-700 hover:bg-gray-600 active:bg-gray-600 text-white 
-                   ${isMobile ? 'px-4 py-2 text-sm' : 'px-8 py-4'} rounded-xl 
+                   kiosk-nav-btn rounded-xl 
                    shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95 transition-all duration-200
                    flex items-center gap-2 font-semibold disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          <svg className={`${isMobile ? 'w-4 h-4' : 'w-6 h-6'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg aria-hidden fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          {!isMobile && 'Назад'}
+          <span className="kiosk-nav-btn__text">Назад</span>
         </button>
         
         {!isHomePage && (
           <button
             onClick={handleHome}
+            aria-label="Головне меню"
             disabled={isAnimating}
             className={`bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 active:from-purple-800 active:to-purple-900
-                     text-white ${isMobile ? 'px-4 py-2 text-sm' : 'px-8 py-4'} rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95
+                     text-white kiosk-nav-btn rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95
                      transition-all duration-200 flex items-center gap-2 font-semibold 
                      disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            <svg className={`${isMobile ? 'w-4 h-4' : 'w-6 h-6'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg aria-hidden fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
             </svg>
-            {!isMobile && 'Головне меню'}
+            <span className="kiosk-nav-btn__text">Головне меню</span>
           </button>
         )}
       </div>

@@ -1,4 +1,5 @@
-import { SERVER_2, sitedataUrl } from '@/constants';
+import { SERVER_2 } from '@/constants';
+import { loadSheet } from './sheets';
 import { parseDate } from '@/lib/utils';
 import { DataObject, TrainingItem } from '@/type/kursi';
 import { PageItem } from '@/type/pageItem';
@@ -11,45 +12,42 @@ const tableNews = {
   // sheetName: process.env.GOOGLESHEETS_TABLE_COURSES_SHEET as string
 };
 
-interface IPageCache {
-  [key: string]: DataObject[] | null;
+// Кеш ЗАПИТУ (а не результату): Kursi.tsx одночасно викликає getKursiFromServ для списку
+// і для модального вікна — раніше обидва бачили порожній кеш і робили два однакові запити.
+const kursiRequests = new Map<string, Promise<PageItem[]>>();
+
+function loadKursiFromServ(idSheet: string): Promise<PageItem[]> {
+  let request = kursiRequests.get(idSheet);
+  if (!request) {
+    request = http
+      .get(`${SERVER_2}getdata/${idSheet}/${tableNews.sheetName}/A1:Q10000`)
+      .then(({ data }) =>
+        (Array.isArray(data) ? [...data] : []).sort((a: TrainingItem, b: TrainingItem) => {
+          const dateA = parseDate(a['Дата видачі документа'] || '');
+          const dateB = parseDate(b['Дата видачі документа'] || '');
+          return dateB - dateA; // За спаданням
+        }),
+      );
+    kursiRequests.set(idSheet, request);
+    request.catch(() => kursiRequests.delete(idSheet));
+  }
+  return request;
 }
+
+/** Скинути кеш (напр. після додавання нового курсу), щоб наступний виклик узяв свіжі дані. */
+export const invalidateKursi = (idSheet?: string) =>
+  idSheet ? kursiRequests.delete(idSheet) : kursiRequests.clear();
 
 export async function getKursiFromServ(
   idSheet: string,
-  teacher: string
+  teacher: string,
 ): Promise<{ data: PageItem[]; all: string[] } | null> {
-  // Ініціалізація глобального кеша
-  if (!globalThis.__kursiCache) {
-    globalThis.__kursiCache = {};
-  }
-  const kursiCache: Record<string, PageItem[]> = globalThis.__kursiCache;
-
-  const sheetKey = `sheet_${idSheet}`;
   let allData: PageItem[];
-
-  if (kursiCache[sheetKey]) {
-    // Беремо з кешу
-    allData = kursiCache[sheetKey];
-  } else {
-    // Якщо ще не в кеші — завантажуємо
-    try {
-      const response = await http.get(
-        `${SERVER_2}getdata/${idSheet}/${tableNews.sheetName}/A1:Q10000`
-        // `${SERVER}getjson/${idSheet}/${tableNews.sheetName}/A1:Q10000`
-      );
-
-      allData = response.data.sort((a: TrainingItem, b: TrainingItem) => {
-        const dateA = parseDate(a['Дата видачі документа'] || '');
-        const dateB = parseDate(b['Дата видачі документа'] || '');
-        return dateB - dateA; // За спаданням
-      });
-
-      kursiCache[sheetKey] = allData; // Кешуємо повний масив
-    } catch (error) {
-      console.error('Помилка при завантаженні курсів:', error);
-      return null;
-    }
+  try {
+    allData = await loadKursiFromServ(idSheet);
+  } catch (error) {
+    console.error('Помилка при завантаженні курсів:', error);
+    return null;
   }
 
   // Усі унікальні працівники
@@ -57,8 +55,8 @@ export async function getKursiFromServ(
     new Set(
       allData
         .map(item => item['Працівник, який пройшов курсову підготовку'])
-        .filter(name => name && name.length > 2)
-    )
+        .filter(name => name && name.length > 2),
+    ),
   ).sort((a, b) => a.localeCompare(b, 'uk', { sensitivity: 'base' }));
 
   // Фільтрація по вчителю, якщо задано
@@ -72,12 +70,12 @@ export async function getKursiFromServ(
 
 export async function getKursi(
   idSheet: string,
-  teacher: string
+  teacher: string,
 ): Promise<{ data: PageItem[]; all: string[] } | null> {
   try {
-    const response = await http.get(sitedataUrl(idSheet));
-    // Фільтруємо елементи за розділом
-    const allData = response.data.sort((a: TrainingItem, b: TrainingItem) => {
+    const rows = await loadSheet(idSheet);
+    // копія: кешований масив не змінюємо
+    const allData = [...rows].sort((a: TrainingItem, b: TrainingItem) => {
       const parseDate = (dateStr: string): number => {
         if (!dateStr) return 0;
         const [day, month, year] = dateStr.split('.').map(Number);
@@ -93,16 +91,16 @@ export async function getKursi(
       new Set(
         allData
           .map((item: PageItem) => item['Працівник, який пройшов курсову підготовку'])
-          .filter((name: string) => name && name.length > 2)
-      )
+          .filter((name: string) => name && name.length > 2),
+      ),
     ).sort((a: string, b: string) => a.localeCompare(b, 'uk', { sensitivity: 'base' })) as string[];
     const data =
       teacher !== '' && teacher !== 'all'
         ? allData.filter(
-            (item: PageItem) => item['Працівник, який пройшов курсову підготовку'] === teacher
+            (item: PageItem) => item['Працівник, який пройшов курсову підготовку'] === teacher,
           )
         : allData.filter(
-            (item: PageItem) => item['Працівник, який пройшов курсову підготовку'].length > 2
+            (item: PageItem) => item['Працівник, який пройшов курсову підготовку'].length > 2,
           );
 
     return { all: all, data: data };

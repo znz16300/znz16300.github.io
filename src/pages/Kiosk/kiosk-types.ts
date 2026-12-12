@@ -5,7 +5,7 @@
 export interface KioskButton {
   label: string;
   link: string;
-  color?: 'blue' | 'purple' | 'green' | 'orange' | 'red' | 'teal' | 'indigo' | 'pink';
+  color?: 'blue' | 'purple' | 'green' | 'orange' | 'red' | 'teal' | 'indigo' | 'pink' | 'yellow';
   image?: string; // URL або емодзі
   disabled?: boolean;
 }

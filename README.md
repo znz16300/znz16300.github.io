@@ -27,7 +27,7 @@ src/
   App.tsx, main.tsx, routes.tsx   — провайдери та всі маршрути (кожна сторінка вантажиться окремо)
   constants.ts                    — адреси серверів, ID таблиць, publicUrl()
   theme/                          — палітри, ThemeProvider, перемикач, /theme-preview
-  api/                            — запити до даних (http.ts — обгортка над fetch)
+  api/                            — запити до даних: sheets.ts (таблиці з кешем), http.ts (fetch)
   components/                     — спільні компоненти (Navbar, Footer, header, ui/ — shadcn)
   pages/
     Index, News, Announce, ...    — сторінки сайту
@@ -41,6 +41,14 @@ public/
   data/timetable.xml              — експорт aSc Timetables (замініть файл, щоб оновити розклад)
   assets/                         — зображення, відео, json
 ```
+
+## Дані та пагінація
+
+- Таблиці з `sitedata` вантажаться через `loadSheet(id)` (`src/api/sheets.ts`): один запит на таблицю,
+  кеш у пам'яті на 10 хв, спільний для всіх сторінок. Повернений масив не змінювати на місці.
+- Пагінація — у браузері (`components/ui/paginator.tsx`), без запитів до мережі. Номер сторінки в URL: `?page=3`.
+- Фото — через `<LazyImage src=… size={640}>` (`components/common/LazyImage.tsx`): ліниве завантаження
+  і зменшена копія для посилань Google Drive.
 
 ## Як додати…
 

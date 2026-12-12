@@ -1,3 +1,4 @@
+import { LazyImage, firstPhoto } from '@/components/common/LazyImage';
 import { Slider } from '@/components/ui/prevslider';
 import { NewsItem } from '@/type/newsItem';
 import { containsHtml } from '@/lib/utils';
@@ -29,7 +30,7 @@ const AnnounceBulletinCard = ({
   onToggleExpanded,
 }: AnnounceBulletinCardProps) => {
   const isExpanded = expandedId === String(item.id);
-  const firstImage = item['Фото'].split(/(?:\n|, |,)/)[0];
+  const firstImage = firstPhoto(item['Фото']);
   const accentClass = accentColors[index % accentColors.length];
   const plainText = item['Текст новини'].replace(/<\/?[^>]+(>|$)/g, '');
   const isHtml = containsHtml(item['Текст новини']);
@@ -45,8 +46,9 @@ const AnnounceBulletinCard = ({
         {/* Thumbnail */}
         {!isExpanded && (
           <div className="hidden flex-shrink-0 sm:block">
-            <img
+            <LazyImage
               src={firstImage}
+              size={200}
               alt={item['Назва новини']}
               className="h-20 w-20 rounded-lg object-cover"
             />
@@ -54,7 +56,7 @@ const AnnounceBulletinCard = ({
         )}
 
         {/* Content */}
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
             <Megaphone className="h-3.5 w-3.5 flex-shrink-0" />
             <Calendar className="h-3.5 w-3.5 flex-shrink-0" />
@@ -67,18 +69,19 @@ const AnnounceBulletinCard = ({
 
           {isExpanded ? (
             <div className="mt-3">
-              <img
+              <LazyImage
                 src={firstImage}
+                size={1280}
                 alt={item['Назва новини']}
-                className="mb-4 w-full max-h-[400px] rounded-lg object-contain"
+                className="mb-4 max-h-[400px] w-full rounded-lg object-contain"
               />
               {isHtml ? (
                 <div
-                  className="leading-relaxed text-sm text-gray-600 dark:text-gray-400"
+                  className="text-sm leading-relaxed text-gray-600 dark:text-gray-400"
                   dangerouslySetInnerHTML={{ __html: item['Текст новини'] }}
                 />
               ) : (
-                <div className="whitespace-pre-wrap leading-relaxed text-sm text-gray-600 dark:text-gray-400">
+                <div className="whitespace-pre-wrap text-sm leading-relaxed text-gray-600 dark:text-gray-400">
                   {item['Текст новини']}
                 </div>
               )}
@@ -86,14 +89,13 @@ const AnnounceBulletinCard = ({
             </div>
           ) : (
             <p className="line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-              
               {isHtml ? (
                 <div
-                  className="leading-relaxed text-sm text-gray-600 dark:text-gray-400"
+                  className="text-sm leading-relaxed text-gray-600 dark:text-gray-400"
                   dangerouslySetInnerHTML={{ __html: item['Текст новини'] }}
                 />
               ) : (
-                <div className="whitespace-pre-wrap leading-relaxed text-sm text-gray-600 dark:text-gray-400">
+                <div className="whitespace-pre-wrap text-sm leading-relaxed text-gray-600 dark:text-gray-400">
                   {plainText}
                 </div>
               )}

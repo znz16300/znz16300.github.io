@@ -72,7 +72,9 @@ const ThemePreviewPage =
 // ============================================
 
 const internalRedirects = [
+  { from: '/achievement', to: '/page?titlePages=Досягненн&keyPages=12tqoeJpUs1qa9paI7YuMpZ17nynq44-qqmn0zgoEup4' },
   { from: '/zakupivli', to: '/page?titlePages=Закупівлі&keyPages=1F6QVr9WNio-_ODmnIlMTSHeSQxLOjgnd0nYB1_z0BeI' },
+    { from: '/contracts', to: '/page?titlePages=Контакти&keyPages=1F6QVr9WNio-_ODmnIlMTSHeSQxLOjgnd0nYB1_z0BeI' },
   { from: '/contracts', to: '/page?titlePages=Контакти&keyPages=1F6QVr9WNio-_ODmnIlMTSHeSQxLOjgnd0nYB1_z0BeI' },
   { from: '/kiosk/announcements', to: '/page?titlePages=Оголошення&keyPages=1F6QVr9WNio-_ODmnIlMTSHeSQxLOjgnd0nYB1_z0BeI' },
   { from: '/kiosk/achievements', to: '/page?titlePages=Досягнення&keyPages=1F6QVr9WNio-_ODmnIlMTSHeSQxLOjgnd0nYB1_z0BeI' },

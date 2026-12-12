@@ -105,20 +105,18 @@ const Kursi = () => {
   };
 
   // Єдиний ефект для завантаження даних
+  // Дані залежать лише від таблиці й працівника. Номер сторінки (?page=) веде Paginator,
+  // тож перехід між сторінками більше не перезавантажує дані.
+  const urlParams = new URLSearchParams(location.search);
+  const sheetId = urlParams.get('keyPages') || '1W6zD4eXSqCFW2iObVuNUyjj_hyS1aPi_tWe7Ce8dxWU';
+  const topicParam = urlParams.get('titlePages') || 'all';
+
   useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
-    const sheetId = searchParams.get('keyPages') || '1W6zD4eXSqCFW2iObVuNUyjj_hyS1aPi_tWe7Ce8dxWU';
-    const topicParam = searchParams.get('titlePages') || 'all';
-    const offsetParam = searchParams.get('offset') || '1';
-
-    // Синхронізуємо стан з URL параметрами
     setTopic(topicParam);
-    setCurrentPage(parseInt(offsetParam, 10));
-
-    // Завантажуємо дані
     fetchData(sheetId, topicParam);
     fetchAllForModal(sheetId);
-  }, [location.search]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- функції завантаження оголошені в компоненті
+  }, [sheetId, topicParam]);
 
   const totalPages = Math.ceil(pageItems.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -178,7 +176,7 @@ const Kursi = () => {
           <p className="py-10 text-center text-gray-500">Завантаження...</p>
         ) : (
           <>
-            <div className="dark:bg-gray-70 mx-auto mt-6 flex max-w-7xl items-center justify-center gap-4 px-4 dark:bg-gray-600 sm:px-6 lg:px-8">
+            <div className="mx-auto mt-6 flex max-w-7xl items-center justify-center gap-4 px-4 dark:bg-gray-600 sm:px-6 lg:px-8">
               <label>Педагогічний працівник:</label>
               <Select
                 value={topic}
@@ -190,7 +188,8 @@ const Kursi = () => {
                   } else {
                     params.delete('titlePages');
                   }
-                  params.set('offset', '1'); // Скидаємо на першу сторінку в URL
+                  params.delete('page'); // новий працівник — з першої сторінки
+                  params.delete('offset');
                   setSelectedItems([]); // Скидаємо вибрані елементи
                   // Використовуємо navigate для оновлення URL
                   navigate(`${location.pathname}?${params.toString()}`, {
@@ -215,8 +214,10 @@ const Kursi = () => {
                     onClick={() => {
                       getClopot(
                         Array.from(
-                          new Set(pageItems.filter(item => selectedItems.includes(String(item.id))))
-                        ) as DataObject[]
+                          new Set(
+                            pageItems.filter(item => selectedItems.includes(String(item.id))),
+                          ),
+                        ) as DataObject[],
                       );
                     }}
                   >
@@ -333,6 +334,8 @@ const Kursi = () => {
                                 <div className="max-w-sm">
                                   <img
                                     src={convertUrl2(item['Фотокопія сертифікату, свідоцтва тощо'])}
+                                    loading="lazy"
+                                    decoding="async"
                                     alt={item['Тип документа']}
                                     onError={e => {
                                       (e.currentTarget as HTMLImageElement).src =

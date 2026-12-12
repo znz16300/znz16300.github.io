@@ -52,7 +52,7 @@ export function extractDriveFileId(url: string): string {
 
 export function extractDriveFileId2(url: string): string {
   const match = url.match(
-    /(?:\/d\/|id=|folders\/|spreadsheets\/d\/|document\/d\/)([a-zA-Z0-9_-]+)/
+    /(?:\/d\/|id=|folders\/|spreadsheets\/d\/|document\/d\/)([a-zA-Z0-9_-]+)/,
   );
   return match ? match[1] : '';
 }
@@ -98,7 +98,11 @@ export function updateImgSrcsInHtml2(html) {
 export function updateImgSrcsInHtml(html) {
   return html.replace(/<img[^>]+src="([^"]+)"[^>]*>/g, (imgTag, src) => {
     const newSrc = convertUrl(src);
-    return imgTag.replace(src, newSrc);
+    let tag = imgTag.replace(src, newSrc);
+    // картинки всередині тексту з таблиці теж вантажимо ліниво
+    if (!/\sloading=/i.test(tag))
+      tag = tag.replace(/^<img/i, '<img loading="lazy" decoding="async"');
+    return tag;
   });
 }
 
@@ -112,15 +116,15 @@ export function convertGoogleDriveUrls(text) {
   // Заміняємо URLs на download URLs
   let convertedText = text.replace(
     driveUrlRegex,
-    'https://drive.google.com/uc?export=download&id=$1'
+    'https://drive.google.com/uc?export=download&id=$1',
   );
   convertedText = convertedText.replace(
     driveUrlRegex2,
-    'https://drive.google.com/uc?export=download&id=$1'
+    'https://drive.google.com/uc?export=download&id=$1',
   );
   convertedText = convertedText.replace(
     driveUrlRegex3,
-    'https://drive.google.com/uc?export=download&id=$1'
+    'https://drive.google.com/uc?export=download&id=$1',
   );
 
   return convertedText;

@@ -1,3 +1,4 @@
+import { LazyImage, firstPhoto } from '@/components/common/LazyImage';
 import { Slider } from '@/components/ui/prevslider';
 import { NewsItem } from '@/type/newsItem';
 import { containsHtml } from '@/lib/utils';
@@ -34,7 +35,7 @@ const htmlToPlainText = (html: string) => {
   // would leak raw CSS/JS into the preview.
   const withoutNonContent = html.replace(
     /<\s*(style|script|head)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,
-    ''
+    '',
   );
 
   const withBreaks = withoutNonContent
@@ -88,28 +89,21 @@ const AnnounceTimelineCard = ({
   onToggleExpanded,
 }: AnnounceTimelineCardProps) => {
   const isExpanded = expandedId === String(item.id);
-  const firstImage = item['Фото'].split(/(?:\n|, |,)/)[0];
+  const firstImage = firstPhoto(item['Фото']);
   const { day, month } = parseDate(item['Позначка часу']);
   const monthLabel = monthNames[month] ?? month;
   const isHtml = containsHtml(item['Текст новини']);
-  const plainText = isHtml
-    ? htmlToPlainText(item['Текст новини'])
-    : item['Текст новини'];
+  const plainText = isHtml ? htmlToPlainText(item['Текст новини']) : item['Текст новини'];
 
   return (
-    <div
-      className="animate-fade-in flex gap-4"
-      style={{ animationDelay: `${index * 80}ms` }}
-    >
+    <div className="animate-fade-in flex gap-4" style={{ animationDelay: `${index * 80}ms` }}>
       {/* Timeline column */}
       <div className="flex flex-col items-center">
         <div className="flex h-12 w-12 flex-shrink-0 flex-col items-center justify-center rounded-xl bg-brand-600 text-white dark:bg-brand-700">
           <span className="text-sm font-bold leading-none">{day}</span>
           <span className="text-[10px] leading-none opacity-80">{monthLabel}</span>
         </div>
-        {!isLast && (
-          <div className="mt-1 flex-1 w-px bg-gray-200 dark:bg-gray-700" />
-        )}
+        {!isLast && <div className="mt-1 w-px flex-1 bg-gray-200 dark:bg-gray-700" />}
       </div>
 
       {/* Card */}
@@ -119,21 +113,22 @@ const AnnounceTimelineCard = ({
       >
         {isExpanded ? (
           <div className="p-5">
-            <img
+            <LazyImage
               src={firstImage}
+              size={1280}
               alt={item['Назва новини']}
-              className="mb-4 w-full max-h-[400px] rounded-lg object-contain"
+              className="mb-4 max-h-[400px] w-full rounded-lg object-contain"
             />
             <h2 className="mb-3 text-lg font-bold text-gray-900 dark:text-gray-300">
               {item['Назва новини']}
             </h2>
             {isHtml ? (
               <div
-                className="leading-relaxed text-sm text-gray-600 dark:text-gray-400"
+                className="text-sm leading-relaxed text-gray-600 dark:text-gray-400"
                 dangerouslySetInnerHTML={{ __html: item['Текст новини'] }}
               />
             ) : (
-              <div className="whitespace-pre-wrap leading-relaxed text-sm text-gray-600 dark:text-gray-400">
+              <div className="whitespace-pre-wrap text-sm leading-relaxed text-gray-600 dark:text-gray-400">
                 {item['Текст новини']}
               </div>
             )}
@@ -141,13 +136,14 @@ const AnnounceTimelineCard = ({
           </div>
         ) : (
           <div className="flex gap-3 p-4">
-            <img
+            <LazyImage
               src={firstImage}
+              size={160}
               alt={item['Назва новини']}
               className="hidden h-16 w-16 flex-shrink-0 rounded-lg object-cover sm:block"
             />
-            <div className="flex-1 min-w-0">
-              <h2 className="mb-1 text-sm font-bold leading-snug text-gray-900 hover:text-brand-600 transition-colors dark:text-gray-300">
+            <div className="min-w-0 flex-1">
+              <h2 className="mb-1 text-sm font-bold leading-snug text-gray-900 transition-colors hover:text-brand-600 dark:text-gray-300">
                 {item['Назва новини']}
               </h2>
               <p className="line-clamp-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
@@ -155,7 +151,6 @@ const AnnounceTimelineCard = ({
               </p>
             </div>
           </div>
-          
         )}
 
         {item['Текст новини'].split('\n').length > 2 && (
@@ -168,9 +163,13 @@ const AnnounceTimelineCard = ({
               className="flex items-center gap-1 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
             >
               {isExpanded ? (
-                <><ChevronUp className="h-3.5 w-3.5" /> Згорнути</>
+                <>
+                  <ChevronUp className="h-3.5 w-3.5" /> Згорнути
+                </>
               ) : (
-                <><ChevronDown className="h-3.5 w-3.5" /> Читати повністю</>
+                <>
+                  <ChevronDown className="h-3.5 w-3.5" /> Читати повністю
+                </>
               )}
             </button>
           </div>
