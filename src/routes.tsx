@@ -30,6 +30,7 @@ const TimetableParser = lazyNamed(() => import('./pages/timetable'), 'TimetableP
 const TimetableParser2 = lazyNamed(() => import('./pages/Schedule/TimetableParser'), 'TimetableParser2');
 const TeacherAbsenceManager = lazy(() => import('./pages/Schedule/TeacherAbsenceManager'));
 const PZCreator = lazy(() => import('./pages/Schedule/PZCreator'));
+const AchievementsReport = lazy(() => import('./pages/Achievements/AchievementsReport'));
 
 // ---------- Авторизація ----------
 const Login = lazy(() => import('./pages/auth/login'));
@@ -171,6 +172,7 @@ export function AppRoutes() {
         <Route path="/schedule2" element={<TimetableParser2 />} />
         <Route path="/zamini" element={<TeacherAbsenceManager />} />
         <Route path="/pz" element={<PZCreator keyZamini={ZAMINI_TABLE} />} />
+        <Route path="/achievements-report" element={<AchievementsReport />} />
 
         {internalRedirects.map(({ from, to }) => (
           <Route key={from} path={from} element={<Navigate to={to} replace />} />
