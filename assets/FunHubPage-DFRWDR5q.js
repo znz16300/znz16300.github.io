@@ -1,0 +1,1 @@
+import{j as i}from"./query-B0EEPjN_.js";import{K as e}from"./kiosk-B0EM6RMX.js";import"./react-D1IE0kHw.js";import"./KioskMenuGrid-B-C_t6E8.js";const s=({section:o})=>i.jsx(e,{config:{type:"menu",title:o.title,buttons:o.pages.map(t=>({label:t.title,image:t.icon,link:`${o.base}/${t.id}`,color:t.color}))}});export{s as FunHubPage,s as default};
