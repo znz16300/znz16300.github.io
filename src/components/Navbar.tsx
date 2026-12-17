@@ -1,3 +1,4 @@
+import { SmartLink } from '@/components/common/SmartLink';
 import { PAGE_TABLE_1, PAGE_TABLE_2 } from '@/constants';
 import fixKeyboardLayout from '@/lib/fixKeyboardLayout';
 import {
@@ -177,14 +178,14 @@ const Navbar = ({ isAuthenticated, user }: NavbarProps) => {
               .map(
                 item =>
                   item.href && (
-                    <Link
+                    <SmartLink
                       key={item.title}
                       to={item.href}
                       className="flex items-center space-x-2 rounded-lg px-3 py-2 text-gray-700 transition-colors duration-200 hover:bg-brand-50 hover:text-brand-600 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-brand-300"
                     >
                       <item.icon className="h-4 w-4" />
                       <span className="font-medium">{item.title}</span>
-                    </Link>
+                    </SmartLink>
                   )
               )}
 
@@ -256,7 +257,7 @@ const Navbar = ({ isAuthenticated, user }: NavbarProps) => {
               {navigationItems
                 .filter(i => i.id < 7)
                 .map(item => (
-                  <Link
+                  <SmartLink
                     key={item.title}
                     to={item.href}
                     className="flex items-center space-x-3 rounded-lg px-4 py-3 text-gray-700 transition-colors duration-200 hover:bg-brand-50 hover:text-brand-600 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-brand-300"
@@ -264,7 +265,7 @@ const Navbar = ({ isAuthenticated, user }: NavbarProps) => {
                   >
                     <item.icon className="h-5 w-5" />
                     <span className="font-medium">{item.title}</span>
-                  </Link>
+                  </SmartLink>
                 ))}
 
               {/* Mobile Search */}

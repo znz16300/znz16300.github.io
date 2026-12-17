@@ -1,3 +1,4 @@
+import { SmartLink } from '@/components/common/SmartLink';
 import { LazyImage, firstPhoto } from '@/components/common/LazyImage';
 /* eslint-disable react-hooks/exhaustive-deps */
 import { getPage } from '@/api/getPage';
@@ -220,16 +221,13 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
 
         <div className="mt-4">
           {item.chapter === 'Документи' ? (
-            <Link
-              to={(item['Посилання на документ'] || item['Файл(и) документу'] || '').replace(
-                /^\.\//,
-                '/',
-              )}
+            <SmartLink
+              to={item['Посилання на документ'] || item['Файл(и) документу']}
               className="inline-flex items-center font-medium text-brand-600 hover:text-brand-800 dark:text-gray-400"
               target="_blank"
             >
               Детальніше →
-            </Link>
+            </SmartLink>
           ) : item.chapter === 'Новини' ? (
             // Тут твій компонент для новин
             <Link
@@ -342,13 +340,13 @@ const Page = ({ pageItemsData, topicData }: PageProps) => {
             >
               {visibleItems.map((item, index) =>
                 item['Тип (1 - картки, 2- абзаци)'] === '1' ? (
-                  <Link
+                  <SmartLink
                     key={item.id}
-                    to={(item['Кнопка з посиланням'] ?? '').replace(/^\.\//, '/')}
+                    to={item['Кнопка з посиланням']}
                     className={`text-gray-900 no-underline transition-colors hover:text-brand-600`}
                   >
                     {article(item)}
-                  </Link>
+                  </SmartLink>
                 ) : (
                   <div key={item.id}>{article(item)}</div>
                 ),

@@ -1,13 +1,6 @@
+import { SmartLink } from '@/components/common/SmartLink';
 import { PAGE_TABLE_1, PAGE_TABLE_2 } from '@/constants';
-import {
-  Activity,
-  Building,
-  Eye,
-  FileText,
-  GraduationCap,
-  MoreHorizontal,
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Activity, Building, Eye, FileText, GraduationCap, MoreHorizontal } from 'lucide-react';
 
 const infoBlocks = [
   {
@@ -87,10 +80,10 @@ const InfoBlocksSection = () => {
                 </h4>
                 <p className="mb-4 leading-relaxed text-gray-600">{block.description}</p>
                 <button className="group flex items-center space-x-2 font-semibold text-brand-600 transition-colors duration-200 hover:text-brand-700 dark:text-gray-400">
-                  <Link to={block.link} className="flex items-center space-x-2">
+                  <SmartLink to={block.link} className="flex items-center space-x-2">
                     <span>Детальніше</span>
                     <span className="transition-transform group-hover:translate-x-1">→</span>
-                  </Link>
+                  </SmartLink>
                 </button>
               </div>
             </div>

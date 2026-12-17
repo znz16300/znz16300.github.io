@@ -1,3 +1,4 @@
+import { SmartLink } from '@/components/common/SmartLink';
 import { ThemeToggle } from '@/theme/ThemeToggle';
 import { GraduationCap, LogInIcon, LogOutIcon, Mail, MapPin, Phone, UserIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -62,12 +63,12 @@ const Footer = ({ isAuthenticated, user }: FooterProps) => {
             <ul className="columns-2 space-y-2">
               {navigationItems.slice(1).map(item => (
                 <li key={item.title}>
-                  <Link
+                  <SmartLink
                     to={item.href}
                     className="text-gray-200 transition-colors hover:text-white dark:text-gray-400"
                   >
                     {item.title}
-                  </Link>
+                  </SmartLink>
                 </li>
               ))}
             </ul>

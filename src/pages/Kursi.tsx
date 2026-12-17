@@ -1,3 +1,4 @@
+import { SmartLink } from '@/components/common/SmartLink';
 import { getKursi, getKursiFromServ } from '@/api/getKursi';
 import { getPage } from '@/api/getPage';
 import { Paginator } from '@/components/ui/paginator';
@@ -275,13 +276,13 @@ const Kursi = () => {
                                 ] || '0'}
                               </TableCell>
                               <TableCell>
-                                <Link
+                                <SmartLink
                                   to={item['Фотокопія сертифікату, свідоцтва тощо'].split(', ')[0]}
                                   className="hover:underline"
                                   target="_blank"
                                 >
                                   {item['Тип документа']}
-                                </Link>
+                                </SmartLink>
                               </TableCell>
                               <TableCell>
                                 {
@@ -347,14 +348,14 @@ const Kursi = () => {
                                   asChild
                                   className="flex items-center gap-2 rounded bg-brand-600 px-3 py-2 text-white transition hover:bg-brand-700"
                                 >
-                                  <Link
+                                  <SmartLink
                                     to={item['Фотокопія сертифікату, свідоцтва тощо']}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
                                     <Download className="h-4 w-4" />
                                     Завантажити
-                                  </Link>
+                                  </SmartLink>
                                 </Button>
                               </div>
                             </div>
