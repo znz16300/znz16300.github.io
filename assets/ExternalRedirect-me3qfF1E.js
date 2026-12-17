@@ -1,1 +1,0 @@
-import{j as t}from"./query-B0EEPjN_.js";import{r}from"./react-D1IE0kHw.js";const a=({url:e})=>(r.useEffect(()=>{window.location.href=e},[e]),t.jsx("div",{className:"flex items-center justify-center h-screen bg-slate-900",children:t.jsx("div",{className:"text-white text-xl",children:"Перенаправлення..."})}));export{a as default};
