@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/index-CA6ncwDT.js","assets/query-D79SaXcw.js","assets/react-DDAncHkv.js","assets/index-D5RP_6Uz.css"])))=>i.map(i=>d[i]);
+import{_ as e}from"./index-CA6ncwDT.js";import{j as a}from"./query-D79SaXcw.js";import{f as r,r as s}from"./react-DDAncHkv.js";const f=()=>{const t=r();return s.useEffect(()=>{(async()=>{await(await e(()=>import("./index-CA6ncwDT.js").then(o=>o.$),__vite__mapDeps([0,1,2,3]))).default.logout(),t("/",{replace:!0})})()},[t]),a.jsx("div",{children:"Сторінка виходу"})};export{f as default};
