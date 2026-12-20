@@ -22,6 +22,7 @@ const Index = lazy(() => import('./pages/Index/Index'));
 const News = lazy(() => import('./pages/News/News'));
 const Announce = lazy(() => import('./pages/Announce/Announce'));
 const Page = lazy(() => import('./pages/Page'));
+const FormPage = lazy(() => import('./formpages'));
 const Documents = lazy(() => import('./pages/Documents'));
 const Kursi = lazy(() => import('./pages/Kursi'));
 const Schedule = lazy(() => import('./pages/Schedule'));
@@ -173,6 +174,7 @@ export function AppRoutes() {
         <Route path="/zamini" element={<TeacherAbsenceManager />} />
         <Route path="/pz" element={<PZCreator keyZamini={ZAMINI_TABLE} />} />
         <Route path="/achievements-report" element={<AchievementsReport />} />
+        <Route path="/fpage" element={<FormPage />} />
 
         {internalRedirects.map(({ from, to }) => (
           <Route key={from} path={from} element={<Navigate to={to} replace />} />
